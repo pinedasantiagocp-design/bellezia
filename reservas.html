@@ -1,0 +1,830 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Bellezia — Reserva tu cita</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap">
+<style>
+:root {
+  --bg: #FDF7F8; --bg-card: #FFFFFF; --fg: #2E1F2D; --fg-muted: #9B8A96; --fg-secondary: #5C4B58;
+  --border: #F0DDE4; --accent: #C4708A; --accent-soft: #FCEEF3; --accent-text: #FFFFFF;
+  --success: #6B9E7A; --success-soft: #E5F0E9; --danger: #C06070; --danger-soft: #F5E0E3;
+  --font-display: 'Cormorant Garamond', Georgia, serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+  --gradient-primary: linear-gradient(135deg, #C4708A 0%, #D4A0B0 50%, #B88BAE 100%);
+  --shadow: 0 2px 8px rgba(196,112,138,0.08);
+  --shadow-lg: 0 8px 24px rgba(196,112,138,0.14);
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --bg: #1C1520; --bg-card: #271E2B; --fg: #F0E4EC; --fg-muted: #9B8A96; --fg-secondary: #C4B0BC;
+    --border: #3D2E3A; --accent: #D8899F; --accent-soft: #3A2230; --accent-text: #1C1520;
+    --success: #7DB88A; --success-soft: #1E2E22; --danger: #D07080; --danger-soft: #2E1E22;
+    --gradient-primary: linear-gradient(135deg, #D8899F 0%, #C4A0B8 50%, #A888B0 100%);
+    --shadow: 0 2px 8px rgba(0,0,0,0.3); --shadow-lg: 0 8px 24px rgba(0,0,0,0.4);
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+html { scroll-behavior: smooth; }
+body {
+  font-family: var(--font-body); font-size: 15px; line-height: 1.5;
+  background: var(--bg); color: var(--fg);
+  min-height: 100vh; padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.header {
+  background: var(--gradient-primary); color: var(--accent-text);
+  padding: 40px 20px 30px; text-align: center;
+}
+.header h1 {
+  font-family: var(--font-display); font-weight: 700; font-size: 36px;
+  letter-spacing: 3px; text-transform: uppercase; margin-bottom: 4px;
+}
+.header p { font-size: 14px; opacity: 0.9; font-weight: 300; }
+
+.container { max-width: 480px; margin: 0 auto; padding: 20px 16px 40px; }
+
+/* Steps */
+.step { display: none; }
+.step.active { display: block; animation: fadeIn 0.3s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: none; } }
+
+.step-indicator {
+  display: flex; justify-content: center; gap: 8px; margin-bottom: 24px; padding-top: 8px;
+}
+.step-dot {
+  width: 10px; height: 10px; border-radius: 50%; background: var(--border); transition: all 0.3s;
+}
+.step-dot.active { background: var(--accent); width: 28px; border-radius: 5px; }
+.step-dot.done { background: var(--success); }
+
+.step-title {
+  font-family: var(--font-display); font-weight: 600; font-size: 22px;
+  margin-bottom: 16px; color: var(--fg);
+}
+
+/* Service cards */
+.family-group { margin-bottom: 16px; }
+.family-label {
+  font-size: 11px; text-transform: uppercase; letter-spacing: 1px;
+  color: var(--fg-muted); font-weight: 600; margin-bottom: 8px; padding-left: 4px;
+}
+.svc-card {
+  background: var(--bg-card); border: 2px solid var(--border); border-radius: 12px;
+  padding: 14px 16px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s;
+  display: flex; justify-content: space-between; align-items: center;
+}
+.svc-card:hover, .svc-card:active { border-color: var(--accent); background: var(--accent-soft); }
+.svc-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+.svc-card .svc-name { font-weight: 600; font-size: 14px; }
+.svc-card .svc-meta { font-size: 12px; color: var(--fg-muted); margin-top: 2px; }
+.svc-card .svc-price { font-family: var(--font-display); font-weight: 700; font-size: 18px; color: var(--accent); }
+.svc-card .svc-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; }
+.svc-card.selected .svc-check { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+
+/* Professional cards */
+.prof-card {
+  background: var(--bg-card); border: 2px solid var(--border); border-radius: 12px;
+  padding: 16px; margin-bottom: 10px; cursor: pointer; transition: all 0.2s;
+  display: flex; align-items: center; gap: 12px;
+}
+.prof-card:hover, .prof-card.selected { border-color: var(--accent); background: var(--accent-soft); }
+.prof-avatar {
+  width: 44px; height: 44px; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font-size: 18px; font-weight: 700; color: #fff; flex-shrink: 0;
+}
+.prof-card .prof-name { font-weight: 600; font-size: 15px; }
+.prof-card .prof-hours { font-size: 12px; color: var(--fg-muted); }
+.prof-card .prof-check { width: 22px; height: 22px; border-radius: 50%; border: 2px solid var(--border); margin-left: auto; display: flex; align-items: center; justify-content: center; flex-shrink: 0; }
+.prof-card.selected .prof-check { background: var(--accent); border-color: var(--accent); color: var(--accent-text); }
+.prof-any { text-align: center; font-size: 13px; color: var(--fg-muted); margin-bottom: 12px; }
+
+/* Date picker */
+.date-input {
+  width: 100%; padding: 14px 16px; border: 2px solid var(--border); border-radius: 12px;
+  background: var(--bg-card); font-size: 16px; color: var(--fg); font-family: var(--font-body);
+  -webkit-appearance: none; appearance: none;
+}
+.date-input:focus { outline: none; border-color: var(--accent); }
+
+/* Time slots */
+.slots-grid {
+  display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px;
+}
+.slot-btn {
+  padding: 12px 8px; border: 2px solid var(--border); border-radius: 10px;
+  background: var(--bg-card); font-size: 15px; font-weight: 600; color: var(--fg);
+  cursor: pointer; transition: all 0.2s; font-family: var(--font-body);
+}
+.slot-btn:hover, .slot-btn.selected { border-color: var(--accent); background: var(--accent-soft); color: var(--accent); }
+.no-slots {
+  text-align: center; padding: 30px 20px; color: var(--fg-muted); font-size: 14px;
+  background: var(--bg-card); border-radius: 12px; border: 1px solid var(--border);
+}
+
+/* Form inputs */
+.form-group { margin-bottom: 14px; }
+.form-label { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.5px; color: var(--fg-secondary); margin-bottom: 6px; display: block; }
+.form-input {
+  width: 100%; padding: 12px 14px; border: 2px solid var(--border); border-radius: 10px;
+  background: var(--bg-card); font-size: 15px; color: var(--fg); font-family: var(--font-body);
+}
+.form-input:focus { outline: none; border-color: var(--accent); }
+textarea.form-input { min-height: 70px; resize: vertical; }
+
+/* Buttons */
+.btn-primary {
+  width: 100%; padding: 16px; border: none; border-radius: 12px;
+  background: var(--gradient-primary); color: var(--accent-text);
+  font-size: 16px; font-weight: 600; font-family: var(--font-body);
+  cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 4px 16px rgba(196,112,138,0.3);
+  letter-spacing: 0.5px;
+}
+.btn-primary:active { transform: scale(0.98); }
+.btn-primary:disabled { opacity: 0.5; cursor: not-allowed; }
+
+.btn-secondary {
+  width: 100%; padding: 14px; border: 2px solid var(--border); border-radius: 12px;
+  background: var(--bg-card); color: var(--fg); font-size: 15px; font-weight: 500;
+  font-family: var(--font-body); cursor: pointer; margin-top: 10px;
+}
+
+/* Summary */
+.summary-card {
+  background: var(--bg-card); border-radius: 14px; padding: 20px;
+  box-shadow: var(--shadow); border: 1px solid var(--border); margin-bottom: 20px;
+}
+.summary-row {
+  display: flex; justify-content: space-between; padding: 8px 0;
+  border-bottom: 1px solid var(--border); font-size: 14px;
+}
+.summary-row:last-child { border-bottom: none; }
+.summary-label { color: var(--fg-muted); }
+.summary-value { font-weight: 600; text-align: right; max-width: 60%; }
+.summary-total {
+  display: flex; justify-content: space-between; padding: 14px 0 0;
+  margin-top: 8px; border-top: 2px solid var(--border);
+  font-family: var(--font-display); font-weight: 700; font-size: 20px;
+}
+
+/* Success */
+.success-screen { text-align: center; padding: 40px 20px; }
+.success-icon { font-size: 64px; margin-bottom: 16px; }
+.success-title { font-family: var(--font-display); font-size: 28px; font-weight: 700; margin-bottom: 8px; color: var(--success); }
+.success-msg { color: var(--fg-muted); font-size: 14px; line-height: 1.6; }
+
+/* Loading */
+.loading { text-align: center; padding: 40px 20px; color: var(--fg-muted); }
+.spinner {
+  width: 36px; height: 36px; border: 3px solid var(--border); border-top-color: var(--accent);
+  border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 12px;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* Setup screen */
+.setup-screen { text-align: center; padding: 40px 20px; }
+.setup-screen input { margin: 12px 0; }
+
+/* Toast */
+.toast {
+  position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%) translateY(100px);
+  background: var(--fg); color: var(--bg); padding: 12px 24px; border-radius: 10px;
+  font-size: 14px; font-weight: 500; z-index: 999; transition: transform 0.3s ease;
+  max-width: 90%; text-align: center;
+}
+.toast.show { transform: translateX(-50%) translateY(0); }
+
+/* Selected services list */
+.selected-services { margin: 12px 0 16px; }
+.sel-svc-item {
+  display: flex; justify-content: space-between; align-items: center;
+  padding: 10px 14px; background: var(--accent-soft); border-radius: 8px;
+  margin-bottom: 6px; font-size: 13px;
+}
+.sel-svc-remove { color: var(--danger); cursor: pointer; font-size: 18px; padding: 0 4px; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1 id="salonName">Bellezia</h1>
+  <p>Reserva tu cita online</p>
+</div>
+
+<div class="container">
+  <!-- Step indicators -->
+  <div class="step-indicator">
+    <div class="step-dot active" data-step="1"></div>
+    <div class="step-dot" data-step="2"></div>
+    <div class="step-dot" data-step="3"></div>
+    <div class="step-dot" data-step="4"></div>
+    <div class="step-dot" data-step="5"></div>
+  </div>
+
+  <!-- STEP 1: Servicios -->
+  <div class="step active" id="step1">
+    <div class="step-title">Elige tus servicios</div>
+    <div id="servicesList">
+      <div class="loading"><div class="spinner"></div>Cargando servicios...</div>
+    </div>
+    <div class="selected-services" id="selectedServicesPreview" style="display:none"></div>
+    <button class="btn-primary" id="btnStep1Next" disabled>Continuar</button>
+  </div>
+
+  <!-- STEP 2: Profesional -->
+  <div class="step" id="step2">
+    <div class="step-title">Elige profesional</div>
+    <div id="profList">
+      <div class="loading"><div class="spinner"></div>Cargando...</div>
+    </div>
+    <button class="btn-primary" id="btnStep2Next" disabled>Continuar</button>
+    <button class="btn-secondary" id="btnStep2Back">Volver</button>
+  </div>
+
+  <!-- STEP 3: Fecha -->
+  <div class="step" id="step3">
+    <div class="step-title">Elige fecha</div>
+    <input type="date" class="date-input" id="dateInput">
+    <button class="btn-primary" id="btnStep3Next" disabled style="margin-top:16px">Ver horas disponibles</button>
+    <button class="btn-secondary" id="btnStep3Back">Volver</button>
+  </div>
+
+  <!-- STEP 4: Hora -->
+  <div class="step" id="step4">
+    <div class="step-title">Elige hora</div>
+    <p style="font-size:13px;color:var(--fg-muted);margin-bottom:8px" id="step4DateLabel"></p>
+    <div id="slotsContainer">
+      <div class="loading"><div class="spinner"></div>Buscando horas disponibles...</div>
+    </div>
+    <button class="btn-primary" id="btnStep4Next" disabled style="margin-top:16px">Continuar</button>
+    <button class="btn-secondary" id="btnStep4Back">Cambiar fecha</button>
+  </div>
+
+  <!-- STEP 5: Datos + Confirmar -->
+  <div class="step" id="step5">
+    <div class="step-title">Confirma tu reserva</div>
+
+    <div class="summary-card" id="summaryCard"></div>
+
+    <div class="form-group">
+      <label class="form-label">Tu nombre *</label>
+      <input class="form-input" id="clientName" placeholder="Nombre completo" autocomplete="name">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tu telefono *</label>
+      <input class="form-input" id="clientPhone" placeholder="600 123 456" type="tel" autocomplete="tel">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Tu email (opcional)</label>
+      <input class="form-input" id="clientEmail" placeholder="tu@email.com" type="email" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Notas (opcional)</label>
+      <textarea class="form-input" id="clientNotes" placeholder="Algo que debamos saber..."></textarea>
+    </div>
+
+    <button class="btn-primary" id="btnConfirm">Confirmar reserva</button>
+    <button class="btn-secondary" id="btnStep5Back">Volver</button>
+  </div>
+
+  <!-- SUCCESS -->
+  <div class="step" id="stepSuccess">
+    <div class="success-screen">
+      <div class="success-icon">&#10003;</div>
+      <div class="success-title">Reserva confirmada</div>
+      <div class="success-msg" id="successMsg">
+        Te esperamos en tu cita. Si necesitas cambiar o cancelar, contactanos por telefono.
+      </div>
+      <button class="btn-primary" style="margin-top:24px" onclick="location.reload()">Hacer otra reserva</button>
+    </div>
+  </div>
+
+  <!-- SETUP (only shown if no script URL configured) -->
+  <div class="step" id="stepSetup" style="display:none">
+    <div class="setup-screen">
+      <div style="font-size:40px;margin-bottom:12px">&#9881;</div>
+      <div class="step-title">Configuracion inicial</div>
+      <p style="color:var(--fg-muted);font-size:13px;margin-bottom:16px">
+        Pega la URL de tu Google Apps Script para conectar la pagina de reservas con tu salon.
+      </p>
+      <input class="form-input" id="setupUrl" placeholder="https://script.google.com/macros/s/...">
+      <input class="form-input" id="setupName" placeholder="Nombre del salon (ej: Bellezia)" style="margin-top:10px">
+      <button class="btn-primary" style="margin-top:16px" id="btnSetup">Conectar</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ═══════════════════════════════════════════
+   CONFIGURACIÓN
+   ═══════════════════════════════════════════ */
+const SCRIPT_URL_DEFAULT = 'https://script.google.com/macros/s/AKfycbxJgJVHYqnicxGO2sxz6sANYA9dUs8G_SW3OKA19YYfcXHlfaG1KAfr8QH22Z7sWlAI_g/exec';
+const SCRIPT_URL = localStorage.getItem('booking_script_url') || SCRIPT_URL_DEFAULT;
+const SALON_NAME = localStorage.getItem('booking_salon_name') || 'Bellezia';
+
+let catalog = [];
+let families = [];
+let profesionales = [];
+let selectedServices = [];
+let selectedProfId = null;
+let selectedDate = '';
+let selectedSlot = '';
+let availableSlots = [];
+
+/* ═══════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════ */
+document.addEventListener('DOMContentLoaded', () => {
+  // Si se añade ?reset al URL, borra config y muestra setup
+  if (location.search.includes('reset')) {
+    localStorage.removeItem('booking_script_url');
+    localStorage.removeItem('booking_salon_name');
+    history.replaceState(null, '', location.pathname);
+    showSetup();
+    return;
+  }
+  if (!SCRIPT_URL) {
+    showSetup();
+    return;
+  }
+  document.getElementById('salonName').textContent = SALON_NAME;
+  document.title = SALON_NAME + ' — Reserva tu cita';
+  loadCatalog();
+  setupDateInput();
+  bindButtons();
+});
+
+function showSetup() {
+  document.querySelectorAll('.step').forEach(s => s.style.display = 'none');
+  document.querySelector('.step-indicator').style.display = 'none';
+  document.getElementById('stepSetup').style.display = 'block';
+
+  document.getElementById('btnSetup').addEventListener('click', () => {
+    const url = document.getElementById('setupUrl').value.trim();
+    const name = document.getElementById('setupName').value.trim() || 'Bellezia';
+    if (!url.startsWith('https://script.google.com/')) {
+      showToast('URL no valida');
+      return;
+    }
+    localStorage.setItem('booking_script_url', url);
+    localStorage.setItem('booking_salon_name', name);
+    location.reload();
+  });
+}
+
+/* ═══════════════════════════════════════════
+   API CALLS — fetch + JSONP fallback (Safari móvil)
+   ═══════════════════════════════════════════ */
+let _jsonpId = 0;
+
+function apiCallJsonp(action, data) {
+  return new Promise((resolve) => {
+    const cbName = '_bkCb' + (++_jsonpId) + '_' + Date.now();
+    const params = { action, callback: cbName };
+    if (data) params.data = JSON.stringify(data);
+    const qs = Object.entries(params).map(([k,v]) => k+'='+encodeURIComponent(v)).join('&');
+
+    const script = document.createElement('script');
+    let done = false;
+
+    window[cbName] = function(result) {
+      done = true;
+      cleanup();
+      resolve(result);
+    };
+
+    function cleanup() {
+      try { delete window[cbName]; } catch(e) { window[cbName] = undefined; }
+      if (script.parentNode) script.parentNode.removeChild(script);
+    }
+
+    script.onerror = function() {
+      if (!done) { cleanup(); resolve({ ok: false, error: 'Error de red (JSONP)' }); }
+    };
+
+    setTimeout(() => {
+      if (!done) { cleanup(); resolve({ ok: false, error: 'Tiempo agotado' }); }
+    }, 20000);
+
+    script.src = SCRIPT_URL + '?' + qs;
+    document.head.appendChild(script);
+  });
+}
+
+async function apiCall(action, data) {
+  const params = { action };
+  if (data) params.data = JSON.stringify(data);
+  const qs = Object.entries(params).map(([k,v]) => k+'='+encodeURIComponent(v)).join('&');
+
+  // Intento 1: fetch normal
+  try {
+    const resp = await fetch(SCRIPT_URL + '?' + qs, { redirect: 'follow' });
+    const text = await resp.text();
+    const m = text.match(/^[a-zA-Z0-9_]+\(([\s\S]*)\);?\s*$/);
+    const result = m ? JSON.parse(m[1]) : JSON.parse(text);
+    if (result && typeof result === 'object') return result;
+  } catch(e) {
+    console.warn('fetch falló, usando JSONP:', e.message);
+  }
+
+  // Intento 2: JSONP (funciona en Safari móvil)
+  return apiCallJsonp(action, data);
+}
+
+/* ═══════════════════════════════════════════
+   LOAD DATA
+   ═══════════════════════════════════════════ */
+async function loadCatalog() {
+  const r = await apiCall('getCatalogPublic');
+  if (r.ok) {
+    catalog = r.catalog || [];
+    families = r.families || [];
+    renderServices();
+  } else {
+    const errDetail = r.error || 'Sin respuesta del servidor';
+    document.getElementById('servicesList').innerHTML =
+      '<div class="no-slots">Error al cargar servicios.<br><small style="color:var(--fg-muted)">(' + errDetail + ')</small>' +
+      '<br><br><button onclick="localStorage.removeItem(\'booking_script_url\');localStorage.removeItem(\'booking_salon_name\');location.reload()" style="background:var(--accent);color:var(--accent-text);border:none;padding:10px 24px;border-radius:8px;font-size:14px;cursor:pointer;font-weight:600">⚙️ Reconectar</button></div>';
+    return;
+  }
+
+  const r2 = await apiCall('getProfesionales');
+  if (r2.ok) {
+    profesionales = r2.profesionales || [];
+  }
+}
+
+/* ═══════════════════════════════════════════
+   RENDER SERVICES
+   ═══════════════════════════════════════════ */
+function renderServices() {
+  const container = document.getElementById('servicesList');
+  let html = '';
+
+  families.forEach(fam => {
+    const svcs = catalog.filter(s => s.family === fam);
+    if (svcs.length === 0) return;
+
+    html += `<div class="family-group"><div class="family-label">${fam}</div>`;
+    svcs.forEach(s => {
+      const isSelected = selectedServices.some(ss => ss.name === s.name);
+      html += `<div class="svc-card ${isSelected ? 'selected' : ''}" data-svc="${encodeURIComponent(JSON.stringify(s))}" onclick="toggleService(this)">
+        <div>
+          <div class="svc-name">${s.name}</div>
+          <div class="svc-meta">${s.dur || 45} min</div>
+        </div>
+        <div style="display:flex;align-items:center;gap:10px">
+          <div class="svc-price">${s.price}&euro;</div>
+          <div class="svc-check">${isSelected ? '&#10003;' : ''}</div>
+        </div>
+      </div>`;
+    });
+    html += '</div>';
+  });
+
+  container.innerHTML = html;
+  updateSelectedPreview();
+}
+
+function toggleService(el) {
+  const svc = JSON.parse(decodeURIComponent(el.dataset.svc));
+  const idx = selectedServices.findIndex(s => s.name === svc.name);
+
+  if (idx >= 0) {
+    selectedServices.splice(idx, 1);
+    el.classList.remove('selected');
+    el.querySelector('.svc-check').innerHTML = '';
+  } else {
+    selectedServices.push(svc);
+    el.classList.add('selected');
+    el.querySelector('.svc-check').innerHTML = '&#10003;';
+  }
+
+  document.getElementById('btnStep1Next').disabled = selectedServices.length === 0;
+  updateSelectedPreview();
+}
+
+function updateSelectedPreview() {
+  const preview = document.getElementById('selectedServicesPreview');
+  if (selectedServices.length === 0) { preview.style.display = 'none'; return; }
+
+  preview.style.display = 'block';
+  const total = selectedServices.reduce((s, sv) => s + sv.price, 0);
+  const dur = selectedServices.reduce((s, sv) => s + (sv.dur || 45), 0);
+
+  let html = '';
+  selectedServices.forEach((s, i) => {
+    html += `<div class="sel-svc-item">
+      <span>${s.name} — ${s.price}&euro; (${s.dur}min)</span>
+      <span class="sel-svc-remove" onclick="removeService(${i})">&#10005;</span>
+    </div>`;
+  });
+  html += `<div style="text-align:right;font-size:13px;color:var(--fg-secondary);margin-top:6px">
+    Total: <strong>${total}&euro;</strong> &middot; ${dur} min aprox.
+  </div>`;
+  preview.innerHTML = html;
+}
+
+function removeService(idx) {
+  selectedServices.splice(idx, 1);
+  renderServices();
+  document.getElementById('btnStep1Next').disabled = selectedServices.length === 0;
+}
+
+/* ═══════════════════════════════════════════
+   RENDER PROFESSIONALS
+   ═══════════════════════════════════════════ */
+function renderProfessionals() {
+  const container = document.getElementById('profList');
+
+  if (profesionales.length <= 1) {
+    // Solo hay un profesional, auto-seleccionar
+    selectedProfId = profesionales[0]?.id || 1;
+    document.getElementById('btnStep2Next').disabled = false;
+    goToStep(3);
+    return;
+  }
+
+  let html = '<p class="prof-any">Elige con quien prefieres la cita</p>';
+
+  // Opcion "Sin preferencia"
+  html += `<div class="prof-card ${selectedProfId === 'any' ? 'selected' : ''}" onclick="selectProf('any', this)">
+    <div class="prof-avatar" style="background:var(--accent)">&#9733;</div>
+    <div>
+      <div class="prof-name">Sin preferencia</div>
+      <div class="prof-hours">Primera hora disponible</div>
+    </div>
+    <div class="prof-check">${selectedProfId === 'any' ? '&#10003;' : ''}</div>
+  </div>`;
+
+  profesionales.forEach(pr => {
+    html += `<div class="prof-card ${selectedProfId === pr.id ? 'selected' : ''}" onclick="selectProf(${pr.id}, this)">
+      <div class="prof-avatar" style="background:${pr.color || '#C4956A'}">${(pr.nombre || 'P')[0].toUpperCase()}</div>
+      <div>
+        <div class="prof-name">${pr.nombre}</div>
+        <div class="prof-hours">${pr.horaDesde || '09:00'} - ${pr.horaHasta || '20:00'}</div>
+      </div>
+      <div class="prof-check">${selectedProfId === pr.id ? '&#10003;' : ''}</div>
+    </div>`;
+  });
+
+  container.innerHTML = html;
+}
+
+function selectProf(id, el) {
+  selectedProfId = id;
+  document.querySelectorAll('.prof-card').forEach(c => {
+    c.classList.remove('selected');
+    c.querySelector('.prof-check').innerHTML = '';
+  });
+  el.classList.add('selected');
+  el.querySelector('.prof-check').innerHTML = '&#10003;';
+  document.getElementById('btnStep2Next').disabled = false;
+}
+
+/* ═══════════════════════════════════════════
+   DATE SETUP
+   ═══════════════════════════════════════════ */
+function setupDateInput() {
+  const input = document.getElementById('dateInput');
+  const today = new Date();
+  const tomorrow = new Date(today);
+  tomorrow.setDate(tomorrow.getDate() + 1);
+
+  input.min = formatDate(tomorrow);
+
+  // Max 60 days ahead
+  const maxDate = new Date(today);
+  maxDate.setDate(maxDate.getDate() + 60);
+  input.max = formatDate(maxDate);
+
+  input.addEventListener('change', () => {
+    selectedDate = input.value;
+    document.getElementById('btnStep3Next').disabled = !selectedDate;
+  });
+}
+
+function formatDate(d) {
+  return d.getFullYear() + '-' + String(d.getMonth()+1).padStart(2,'0') + '-' + String(d.getDate()).padStart(2,'0');
+}
+
+function formatDateDisplay(dateStr) {
+  const [y,m,d] = dateStr.split('-');
+  const dt = new Date(y, m-1, d);
+  const dias = ['Domingo','Lunes','Martes','Miercoles','Jueves','Viernes','Sabado'];
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  return `${dias[dt.getDay()]} ${d} de ${meses[dt.getMonth()]}`;
+}
+
+/* ═══════════════════════════════════════════
+   LOAD AVAILABLE SLOTS
+   ═══════════════════════════════════════════ */
+async function loadSlots() {
+  const container = document.getElementById('slotsContainer');
+  container.innerHTML = '<div class="loading"><div class="spinner"></div>Buscando horas disponibles...</div>';
+  document.getElementById('step4DateLabel').textContent = formatDateDisplay(selectedDate);
+
+  const totalDur = selectedServices.reduce((s, sv) => s + (sv.dur || 45), 0);
+
+  if (selectedProfId === 'any') {
+    // Buscar slots de todos los profesionales y unificar
+    let allSlots = new Set();
+    for (const pr of profesionales) {
+      const r = await apiCall('getAvailableSlots', { fecha: selectedDate, profesionalId: pr.id, duracion: totalDur });
+      if (r.ok && r.slots) {
+        r.slots.forEach(s => allSlots.add(s));
+      }
+    }
+    availableSlots = Array.from(allSlots).sort();
+  } else {
+    const r = await apiCall('getAvailableSlots', { fecha: selectedDate, profesionalId: selectedProfId, duracion: totalDur });
+    if (r.ok) {
+      availableSlots = r.slots || [];
+    } else {
+      availableSlots = [];
+    }
+  }
+
+  renderSlots();
+}
+
+function renderSlots() {
+  const container = document.getElementById('slotsContainer');
+
+  if (availableSlots.length === 0) {
+    container.innerHTML = '<div class="no-slots">No hay horas disponibles para esta fecha.<br>Prueba otro dia o cambia de profesional.</div>';
+    return;
+  }
+
+  let html = '<div class="slots-grid">';
+  availableSlots.forEach(slot => {
+    html += `<button class="slot-btn ${selectedSlot === slot ? 'selected' : ''}" onclick="selectSlot('${slot}', this)">${slot}</button>`;
+  });
+  html += '</div>';
+  container.innerHTML = html;
+}
+
+function selectSlot(slot, el) {
+  selectedSlot = slot;
+  document.querySelectorAll('.slot-btn').forEach(b => b.classList.remove('selected'));
+  el.classList.add('selected');
+  document.getElementById('btnStep4Next').disabled = false;
+}
+
+/* ═══════════════════════════════════════════
+   SUMMARY & CONFIRM
+   ═══════════════════════════════════════════ */
+function renderSummary() {
+  const total = selectedServices.reduce((s, sv) => s + sv.price, 0);
+  const dur = selectedServices.reduce((s, sv) => s + (sv.dur || 45), 0);
+  const profName = selectedProfId === 'any'
+    ? 'Sin preferencia'
+    : (profesionales.find(p => p.id === selectedProfId)?.nombre || 'Profesional');
+
+  const svcNames = selectedServices.map(s => s.name).join(', ');
+
+  document.getElementById('summaryCard').innerHTML = `
+    <div class="summary-row"><span class="summary-label">Servicios</span><span class="summary-value">${svcNames}</span></div>
+    <div class="summary-row"><span class="summary-label">Profesional</span><span class="summary-value">${profName}</span></div>
+    <div class="summary-row"><span class="summary-label">Fecha</span><span class="summary-value">${formatDateDisplay(selectedDate)}</span></div>
+    <div class="summary-row"><span class="summary-label">Hora</span><span class="summary-value">${selectedSlot}</span></div>
+    <div class="summary-row"><span class="summary-label">Duracion aprox.</span><span class="summary-value">${dur} min</span></div>
+    <div class="summary-total"><span>Total</span><span>${total}&euro;</span></div>
+  `;
+}
+
+async function confirmBooking() {
+  const name = document.getElementById('clientName').value.trim();
+  const phone = document.getElementById('clientPhone').value.trim();
+  const email = document.getElementById('clientEmail').value.trim();
+  const notes = document.getElementById('clientNotes').value.trim();
+
+  if (!name) { showToast('Escribe tu nombre'); return; }
+  if (!phone || phone.length < 6) { showToast('Escribe tu telefono'); return; }
+
+  const btn = document.getElementById('btnConfirm');
+  btn.disabled = true;
+  btn.textContent = 'Reservando...';
+
+  const totalDur = selectedServices.reduce((s, sv) => s + (sv.dur || 45), 0);
+
+  // Si "sin preferencia", elegir el profesional con la hora libre
+  let finalProfId = selectedProfId;
+  let finalProfName = '';
+
+  if (selectedProfId === 'any') {
+    // Buscar qué profesional tiene esta hora libre
+    for (const pr of profesionales) {
+      const r = await apiCall('getAvailableSlots', { fecha: selectedDate, profesionalId: pr.id, duracion: totalDur });
+      if (r.ok && r.slots && r.slots.includes(selectedSlot)) {
+        finalProfId = pr.id;
+        finalProfName = pr.nombre;
+        break;
+      }
+    }
+  } else {
+    const pr = profesionales.find(p => p.id === selectedProfId);
+    finalProfName = pr?.nombre || '';
+  }
+
+  const result = await apiCall('addCitaOnline', {
+    fecha: selectedDate,
+    hora: selectedSlot,
+    duracion: totalDur,
+    clienteNombre: name,
+    clienteTelefono: phone,
+    clienteEmail: email,
+    serviciosJson: JSON.stringify(selectedServices),
+    profesionalId: finalProfId,
+    profesionalNombre: finalProfName,
+    notas: notes
+  });
+
+  if (result.ok) {
+    document.getElementById('successMsg').innerHTML = `
+      <strong>${name}</strong>, tu cita ha sido reservada.<br><br>
+      <strong>${formatDateDisplay(selectedDate)}</strong> a las <strong>${selectedSlot}</strong><br>
+      ${finalProfName ? 'con ' + finalProfName : ''}<br><br>
+      Si necesitas cambiar o cancelar tu cita, contactanos por telefono.
+    `;
+    goToStep('success');
+  } else {
+    showToast(result.error || 'Error al reservar. Intentalo de nuevo.');
+    btn.disabled = false;
+    btn.textContent = 'Confirmar reserva';
+  }
+}
+
+/* ═══════════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════════ */
+function goToStep(n) {
+  document.querySelectorAll('.step').forEach(s => s.classList.remove('active'));
+
+  if (n === 'success') {
+    document.getElementById('stepSuccess').classList.add('active');
+    document.querySelector('.step-indicator').style.display = 'none';
+    return;
+  }
+
+  document.getElementById('step' + n).classList.add('active');
+
+  // Update dots
+  document.querySelectorAll('.step-dot').forEach(dot => {
+    const s = parseInt(dot.dataset.step);
+    dot.className = 'step-dot';
+    if (s < n) dot.classList.add('done');
+    else if (s === n) dot.classList.add('active');
+  });
+
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function bindButtons() {
+  document.getElementById('btnStep1Next').addEventListener('click', () => {
+    renderProfessionals();
+    if (profesionales.length > 1) goToStep(2);
+    // If only 1 prof, renderProfessionals auto-skips to step 3
+  });
+
+  document.getElementById('btnStep2Next').addEventListener('click', () => goToStep(3));
+  document.getElementById('btnStep2Back').addEventListener('click', () => goToStep(1));
+
+  document.getElementById('btnStep3Next').addEventListener('click', () => {
+    goToStep(4);
+    loadSlots();
+  });
+  document.getElementById('btnStep3Back').addEventListener('click', () => {
+    if (profesionales.length > 1) goToStep(2);
+    else goToStep(1);
+  });
+
+  document.getElementById('btnStep4Next').addEventListener('click', () => {
+    renderSummary();
+    goToStep(5);
+  });
+  document.getElementById('btnStep4Back').addEventListener('click', () => goToStep(3));
+
+  document.getElementById('btnStep5Back').addEventListener('click', () => goToStep(4));
+  document.getElementById('btnConfirm').addEventListener('click', confirmBooking);
+}
+
+/* ═══════════════════════════════════════════
+   TOAST
+   ═══════════════════════════════════════════ */
+function showToast(msg) {
+  const el = document.getElementById('toast');
+  el.textContent = msg;
+  el.classList.add('show');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+</script>
+
+</body>
+</html>
